@@ -33,4 +33,7 @@ int sem_signal_n(sem_t id, unsigned n);
 typedef unsigned long time_t;
 int time_sleep(time_t);
 
+void putc(char c);
+char getc();
+
 #endif //OS1_PROJECT_BASE_SYSCALL_C_HPP

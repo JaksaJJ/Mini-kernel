@@ -88,4 +88,12 @@ int time_sleep(time_t t)
     return (int) syscall(0x31, (uint64) t);
 }
 
+void putc(char c)
+{
+    syscall(0x42, (uint64)(unsigned char)c);
+}
+
+char getc() {
+    return (char) syscall(0x41);
+}
 

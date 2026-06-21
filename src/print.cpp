@@ -5,7 +5,7 @@
 #include "../lib/console.h"
 #include "../h/riscv.hpp"
 
-void printString(char const *string)
+void KprintString(char const *string)
 {
     uint64 sstatus = Riscv::r_sstatus();
     Riscv::mc_sstatus(Riscv::SSTATUS_SIE);
@@ -17,7 +17,7 @@ void printString(char const *string)
     Riscv::ms_sstatus(sstatus & Riscv::SSTATUS_SIE ? Riscv::SSTATUS_SIE : 0);
 }
 
-void printInteger(uint64 integer)
+void KprintInteger(uint64 integer)
 {
     uint64 sstatus = Riscv::r_sstatus();
     Riscv::mc_sstatus(Riscv::SSTATUS_SIE);

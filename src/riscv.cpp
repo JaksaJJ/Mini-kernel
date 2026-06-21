@@ -10,10 +10,13 @@
 #include "../h/Semaphore.hpp"
 #include "../h/SleepingList.hpp"
 #include "../h/print.hpp"
+#include "../h/Console.hpp"
+
 
 
 void Riscv::popSppSpie()
 {
+    Riscv::mc_sstatus(Riscv::SSTATUS_SPP);
     __asm__ volatile("csrw sepc, ra");
     __asm__ volatile("sret");
 }
@@ -105,6 +108,16 @@ void Riscv::handleSupervisorTrap()
             }
             __asm__ volatile("mv a0, %0" : : "r"((uint64)0));
         }
+        else if (code == 0x41)  // getc
+        {
+            int c = Console::getc();
+            __asm__ volatile("mv a0, %0" : : "r"((uint64)c));
+        }
+        else if (code == 0x42)  // putc
+        {
+            Console::putc((char) arg1);
+            __asm__ volatile("mv a0, %0" : : "r"((uint64)0));
+        }
 
         w_sstatus(sstatus);
         w_sepc(sepc);
@@ -113,6 +126,7 @@ void Riscv::handleSupervisorTrap()
     {
         mc_sip(SIP_SSIP);
         SleepingList::tick();
+        Console::drainOutput();
         TCB::timeSliceCounter++;
         if (TCB::timeSliceCounter >= TCB::running->getTimeSlice())
         {
@@ -126,16 +140,20 @@ void Riscv::handleSupervisorTrap()
     }
     else if (scause == 0x8000000000000009UL)
     {
-        console_handler();
+        volatile uint64 plic = plic_claim();
+        if (plic == CONSOLE_IRQ)
+        {
+            Console::onExternalInterrupt();
+        }
+        plic_complete(plic);
     }
     else
     {
-        printString("UNHANDLED scause=");
-        printInteger(scause);
-        printString(" sepc=");
-        printInteger(r_sepc());
-        printString("\n");
-        // beskonacna petlja da NE pokusamo opet istu instrukciju
+        KprintString("UNHANDLED scause=");
+        KprintInteger(scause);
+        KprintString(" sepc=");
+        KprintInteger(r_sepc());
+        KprintString("\n");
         while(true) {}
     }
 }
