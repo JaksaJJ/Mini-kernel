@@ -6,11 +6,10 @@
 
 #include "../h/MemAlloc.hpp"
 #include "../h/tcb.hpp"
-#include "../lib/console.h"
 #include "../h/Semaphore.hpp"
 #include "../h/SleepingList.hpp"
 #include "../h/print.hpp"
-#include "../h/Console.hpp"
+#include "../h/ConsoleDriver.hpp"
 
 
 
@@ -110,12 +109,12 @@ void Riscv::handleSupervisorTrap()
         }
         else if (code == 0x41)  // getc
         {
-            int c = Console::getc();
+            int c = ConsoleDriver::getc();
             __asm__ volatile("mv a0, %0" : : "r"((uint64)c));
         }
         else if (code == 0x42)  // putc
         {
-            Console::putc((char) arg1);
+            ConsoleDriver::putc((char) arg1);
             __asm__ volatile("mv a0, %0" : : "r"((uint64)0));
         }
 
@@ -126,7 +125,7 @@ void Riscv::handleSupervisorTrap()
     {
         mc_sip(SIP_SSIP);
         SleepingList::tick();
-        Console::drainOutput();
+        ConsoleDriver::drainOutput();
         TCB::timeSliceCounter++;
         if (TCB::timeSliceCounter >= TCB::running->getTimeSlice())
         {
@@ -143,7 +142,7 @@ void Riscv::handleSupervisorTrap()
         volatile uint64 plic = plic_claim();
         if (plic == CONSOLE_IRQ)
         {
-            Console::onExternalInterrupt();
+            ConsoleDriver::onExternalInterrupt();
         }
         plic_complete(plic);
     }

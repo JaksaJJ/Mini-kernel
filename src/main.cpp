@@ -1,7 +1,7 @@
 #include "../h/tcb.hpp"
 #include "../h/riscv.hpp"
-#include "../h/Console.hpp"
-#include "../testovi/printing.hpp"   // za printString, deklarisan ovde
+#include "../h/ConsoleDriver.hpp"
+#include "../test/printing.hpp"   // za printString, deklarisan ovde
 
 void Idle(void*)
 {
@@ -26,7 +26,7 @@ int main()
     Riscv::w_stvec((uint64) &Riscv::supervisorTrap);
     Riscv::ms_sstatus(Riscv::SSTATUS_SIE);
 
-    Console::init();
+    ConsoleDriver::init();
 
     thread_t idleThread, userThread;
     thread_create(&idleThread, Idle, nullptr);

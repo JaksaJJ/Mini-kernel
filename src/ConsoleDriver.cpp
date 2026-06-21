@@ -1,16 +1,16 @@
-#include "../h/Console.hpp"
+#include "../h/ConsoleDriver.hpp"
 #include "../h/print.hpp"
 
 
-Console::RingBuffer Console::outBuf;
-Console::RingBuffer Console::inBuf;
+ConsoleDriver::RingBuffer ConsoleDriver::outBuf;
+ConsoleDriver::RingBuffer ConsoleDriver::inBuf;
 
-Semaphore* Console::outFreeSlots = nullptr;
-Semaphore* Console::outMutex     = nullptr;
-Semaphore* Console::inItems      = nullptr;
-Semaphore* Console::inMutex      = nullptr;
+Semaphore* ConsoleDriver::outFreeSlots = nullptr;
+Semaphore* ConsoleDriver::outMutex     = nullptr;
+Semaphore* ConsoleDriver::inItems      = nullptr;
+Semaphore* ConsoleDriver::inMutex      = nullptr;
 
-void Console::init()
+void ConsoleDriver::init()
 {
     Semaphore::open(&outFreeSlots, BUF_SIZE);
     Semaphore::open(&outMutex, 1);
@@ -18,7 +18,7 @@ void Console::init()
     Semaphore::open(&inMutex, 1);
 }
 
-int Console::putc(char c)
+int ConsoleDriver::putc(char c)
 {
     Semaphore::wait(outFreeSlots);   // blokira ako je bafer pun
     Semaphore::wait(outMutex);
@@ -27,7 +27,7 @@ int Console::putc(char c)
     return 0;
 }
 
-void Console::drainOutput()
+void ConsoleDriver::drainOutput()
 {
     int drained = 0;
     while (*(volatile char*)CONSOLE_STATUS & CONSOLE_TX_STATUS_BIT)
@@ -46,7 +46,7 @@ void Console::drainOutput()
     }
 }
 
-int Console::getc()
+int ConsoleDriver::getc()
 {
     Semaphore::wait(inItems);        // blokira ako nema znakova
     Semaphore::wait(inMutex);
@@ -55,7 +55,7 @@ int Console::getc()
     return (int)(unsigned char)c;
 }
 
-void Console::onExternalInterrupt()
+void ConsoleDriver::onExternalInterrupt()
 {
     // poziva se iz spoljasnjeg prekida -- prozivanje RX bita
     while (*(volatile char*)CONSOLE_STATUS & CONSOLE_RX_STATUS_BIT)

@@ -11,7 +11,7 @@
 #include "../lib/hw.h"
 #include "../h/Semaphore.hpp"
 
-class Console {
+class ConsoleDriver {
 public:
     static void init();
     static int  putc(char c);
