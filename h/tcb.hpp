@@ -7,6 +7,7 @@
 
 #include "../lib/hw.h"
 #include "scheduler.hpp"
+#include "../h/MemAlloc.hpp"
 
 // Thread Control Block
 class TCB
@@ -36,6 +37,9 @@ public:
     static void yield();
 
     static TCB *running;
+
+    static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+    static void operator delete(void* p) { MemAlloc::mem_free(p); }
 
 private:
     TCB(Body body = nullptr, void* arg = nullptr, uint64* stackTop = nullptr, uint64 timeSlice = 2, bool isKernel = false) :

@@ -4,6 +4,8 @@
 
 #ifndef OS1_VEZBE07_RISCV_CONTEXT_SWITCH_1_SYNCHRONOUS_LIST_HPP
 #define OS1_VEZBE07_RISCV_CONTEXT_SWITCH_1_SYNCHRONOUS_LIST_HPP
+#include "../h/MemAlloc.hpp"
+
 
 template<typename T>
 class List
@@ -15,6 +17,9 @@ private:
         Elem *next;
 
         Elem(T *data, Elem *next) : data(data), next(next) {}
+
+        static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+        static void operator delete(void* p) { MemAlloc::mem_free(p); }
     };
 
     Elem *head, *tail;
@@ -25,6 +30,9 @@ public:
     List(const List<T> &) = delete;
 
     List<T> &operator=(const List<T> &) = delete;
+
+    static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+    static void operator delete(void* p) { MemAlloc::mem_free(p); }
 
     void addFirst(T *data)
     {

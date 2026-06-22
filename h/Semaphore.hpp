@@ -7,6 +7,7 @@
 
 #include "../h/tcb.hpp"
 #include "../h/scheduler.hpp"
+#include "../h/MemAlloc.hpp"
 
 class Semaphore {
 public:
@@ -19,6 +20,9 @@ public:
     static int waitN(Semaphore* handle, uint64 n);
     static int signalN(Semaphore* handle, uint64 n);
 
+    static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+    static void operator delete(void* p) { MemAlloc::mem_free(p); }
+
 
 private:
     uint64 value;
@@ -29,6 +33,9 @@ private:
         TCB* thread;
         WaitNode* next;
         uint64  needed;
+
+        static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+        static void operator delete(void* p) { MemAlloc::mem_free(p); }
 
         WaitNode(TCB* t, uint64 need = 1):thread(t), next(nullptr), needed(need){}
     };

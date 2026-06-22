@@ -6,6 +6,7 @@
 #define OS1_VEZBE07_RISCV_CONTEXT_SWITCH_1_SYNCHRONOUS_SCHEDULER_HPP
 
 #include "list.hpp"
+#include "../h/MemAlloc.hpp"
 
 class TCB;
 
@@ -18,6 +19,9 @@ public:
     static TCB *get();
 
     static void put(TCB *tcb);
+
+    static void* operator new(size_t size) { return MemAlloc::mem_alloc(size); }
+    static void operator delete(void* p) { MemAlloc::mem_free(p); }
 
 };
 
